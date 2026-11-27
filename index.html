@@ -3,42 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explorador Interactivo de Fractales</title>
+    <title>Fractales y Álgebra Lineal Interactiva</title>
     <style>
         :root {
             --bg: #0f172a;
             --panel: #1e293b;
+            --card: #0f172a;
             --text: #f8fafc;
             --muted: #94a3b8;
             --accent: #38bdf8;
             --accent-hover: #0284c7;
+            --green: #4ade80;
+            --pink: #f472b6;
+            --amber: #fbbf24;
             --border: #334155;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
         body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
         
         aside {
-            width: 380px;
+            width: 430px;
             background: var(--panel);
             border-right: 1px solid var(--border);
-            padding: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             overflow-y: auto;
         }
-        h1 { font-size: 1.2rem; color: var(--accent); }
-        p.desc { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+        h1 { font-size: 1.15rem; color: var(--accent); }
+        h2 { font-size: 0.9rem; color: var(--amber); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+        p.desc { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
         
         .control-group { display: flex; flex-direction: column; gap: 6px; }
-        label { font-size: 0.85rem; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; }
+        label { font-size: 0.84rem; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
         select, button {
-            background: var(--bg);
+            background: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
         }
         select:focus, button:focus { outline: 2px solid var(--accent); }
@@ -48,16 +53,49 @@
         button.primary:hover { background: var(--accent-hover); color: #fff; }
         button:hover:not(.primary) { background: #334155; }
 
-        .formula {
-            background: #0f172a;
-            padding: 10px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 0.82rem;
-            color: #cbd5e1;
+        /* Tarjeta de Álgebra Lineal */
+        .la-card {
+            background: var(--card);
             border: 1px solid var(--border);
-            line-height: 1.4;
+            border-left: 3px solid var(--amber);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
+        .math-block {
+            background: #162033;
+            padding: 8px 10px;
+            border-radius: 5px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            line-height: 1.45;
+            overflow-x: auto;
+        }
+        .concept-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .concept-list li { font-size: 0.81rem; color: #cbd5e1; line-height: 1.4; }
+        .concept-list strong { color: var(--accent); }
+
+        /* Tabla de matrices IFS */
+        .matrix-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.76rem; text-align: center; }
+        th, td { padding: 5px 3px; border-bottom: 1px solid var(--border); }
+        th { background: var(--card); color: var(--muted); }
+        input[type="number"] {
+            width: 44px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px;
+            text-align: center;
+            font-size: 0.76rem;
+        }
+        .color-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; color: #e2e8f0; cursor: pointer; }
+
         .hidden { display: none !important; }
 
         main { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; background: #090d16; }
@@ -66,15 +104,16 @@
             position: absolute;
             top: 16px;
             right: 16px;
-            background: rgba(30, 41, 59, 0.88);
+            background: rgba(30, 41, 59, 0.9);
             padding: 8px 14px;
             border-radius: 6px;
-            font-size: 0.85rem;
+            font-size: 0.83rem;
             border: 1px solid var(--border);
             pointer-events: none;
+            line-height: 1.4;
         }
 
-        @media (max-width: 800px) {
+        @media (max-width: 860px) {
             body { flex-direction: column; height: auto; overflow: auto; }
             aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
             main { height: 70vh; }
@@ -85,72 +124,102 @@
 
 <aside>
     <div>
-        <h1>Explorador de Fractales</h1>
-        <p class="desc">Compara cómo se construyen distintos fractales según su modelo matemático.</p>
+        <h1>Fractales y Álgebra Lineal</h1>
+        <p class="desc">Explora cómo las matrices, rotaciones, eigenvalores y aproximaciones lineales generan geometría fractal.</p>
     </div>
 
     <div class="control-group">
-        <label for="family">1. Familia / Método matemático</label>
+        <label for="family">1. Modelo Matemático</label>
         <select id="family">
-            <option value="lsystem">Sistemas-L (Recursión geométrica)</option>
-            <option value="complex">Plano Complejo (Escape no lineal)</option>
             <option value="ifs">Transformaciones Afines (IFS)</option>
+            <option value="lsystem">Sistemas-L (Matrices de Rotación)</option>
+            <option value="complex">Plano Complejo (Isomorfismo Matricial)</option>
         </select>
     </div>
 
-    <div id="formulaBox" class="formula"></div>
+    <!-- BLOQUE DE CONCEPTOS DE ÁLGEBRA LINEAL -->
+    <div class="la-card">
+        <h2 id="laTitle">Conceptos de Álgebra Lineal</h2>
+        <div id="laMath" class="math-block"></div>
+        <ul id="laConcepts" class="concept-list"></ul>
+    </div>
+
+    <!-- CONTROLES IFS -->
+    <div id="controls-ifs" class="control-group">
+        <label for="ifsPreset">Atractor afín</label>
+        <select id="ifsPreset">
+            <option value="fern">Helecho de Barnsley</option>
+            <option value="sierpinski">Triángulo de Sierpinski</option>
+            <option value="dragon">Dragón de Heighway</option>
+            <option value="maple">Hoja de Arce</option>
+        </select>
+
+        <label class="checkbox-row" style="margin-top:4px;">
+            <input type="checkbox" id="showBasis" checked>
+            Mostrar vectores base transformados (A·î, A·ĵ)
+        </label>
+
+        <label style="margin-top:4px;">Velocidad: <span id="ifsSpeedVal">600 pts/frame</span></label>
+        <input type="range" id="ifsSpeed" min="10" max="3000" value="600">
+        
+        <div class="btn-row" style="margin-top:4px;">
+            <button id="ifsToggle" class="primary">Pausar</button>
+            <button id="ifsReset">Reiniciar</button>
+        </div>
+
+        <label style="margin-top:6px;">Matrices A (2×2), Traslación t y |det(A)|:</label>
+        <div class="matrix-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tᵢ</th>
+                        <th>a</th>
+                        <th>b</th>
+                        <th>c</th>
+                        <th>d</th>
+                        <th>e</th>
+                        <th>f</th>
+                        <th>|det|</th>
+                    </tr>
+                </thead>
+                <tbody id="matrixBody"></tbody>
+            </table>
+        </div>
+    </div>
 
     <!-- CONTROLES SISTEMAS-L -->
-    <div id="controls-lsystem" class="control-group">
+    <div id="controls-lsystem" class="control-group hidden">
         <label for="lsystemPreset">Fractal geométrico</label>
         <select id="lsystemPreset">
-            <option value="koch">Copo de Nieve de Koch</option>
-            <option value="plant">Planta Fractal (Ramificación)</option>
-            <option value="dragonL">Curva del Dragón</option>
-            <option value="sierpinskiL">Triángulo de Sierpinski (Curva)</option>
+            <option value="koch">Copo de Nieve de Koch (θ = 60°)</option>
+            <option value="plant">Planta Fractal (θ = 25°)</option>
+            <option value="dragonL">Curva del Dragón (θ = 90°)</option>
+            <option value="sierpinskiL">Triángulo de Sierpinski (θ = 120°)</option>
         </select>
-        <label style="margin-top:8px;">Nivel de iteración: <span id="iterVal">3</span></label>
+        <label style="margin-top:6px;">Nivel de iteración: <span id="iterVal">3</span></label>
         <input type="range" id="iterSlider" min="0" max="6" value="3">
-        <p class="desc" id="ruleInfo" style="margin-top:4px;"></p>
     </div>
 
     <!-- CONTROLES PLANO COMPLEJO -->
     <div id="controls-complex" class="control-group hidden">
         <label for="complexPreset">Tipo de conjunto</label>
         <select id="complexPreset">
-            <option value="julia">Conjunto de Julia (Interactivo)</option>
+            <option value="julia">Conjunto de Julia (c fijo)</option>
             <option value="mandelbrot">Conjunto de Mandelbrot</option>
-            <option value="burningship">Burning Ship (Barco en llamas)</option>
         </select>
-        <div id="juliaSliders" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <div id="juliaSliders" style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
             <label>Parte Real (cᵣ): <span id="crVal">-0.70</span></label>
             <input type="range" id="crSlider" min="-1.5" max="1.5" step="0.01" value="-0.70">
             <label>Parte Imaginaria (cᵢ): <span id="ciVal">0.27</span></label>
             <input type="range" id="ciSlider" min="-1.5" max="1.5" step="0.01" value="0.27">
         </div>
-        <label style="margin-top:8px;">Iteraciones máximas: <span id="maxIterVal">80</span></label>
+        <label style="margin-top:6px;">Iteraciones máximas: <span id="maxIterVal">80</span></label>
         <input type="range" id="maxIterSlider" min="20" max="200" value="80">
-    </div>
-
-    <!-- CONTROLES IFS -->
-    <div id="controls-ifs" class="control-group hidden">
-        <label for="ifsPreset">Atractor afín</label>
-        <select id="ifsPreset">
-            <option value="fern">Helecho de Barnsley</option>
-            <option value="sierpinski">Triángulo de Sierpinski</option>
-            <option value="maple">Hoja de Arce</option>
-        </select>
-        <label style="margin-top:8px;">Velocidad: <span id="ifsSpeedVal">600 pts/frame</span></label>
-        <input type="range" id="ifsSpeed" min="10" max="3000" value="600">
-        <div class="btn-row" style="margin-top:8px;">
-            <button id="ifsToggle" class="primary">Pausar</button>
-            <button id="ifsReset">Reiniciar</button>
-        </div>
     </div>
 </aside>
 
 <main>
-    <div class="badge" id="statusBadge">Iteración: 3</div>
+    <div class="badge" id="statusBadge">Puntos: 0</div>
     <canvas id="canvas"></canvas>
 </main>
 
@@ -158,7 +227,9 @@
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const familySelect = document.getElementById('family');
-const formulaBox = document.getElementById('formulaBox');
+const laTitle = document.getElementById('laTitle');
+const laMath = document.getElementById('laMath');
+const laConcepts = document.getElementById('laConcepts');
 const statusBadge = document.getElementById('statusBadge');
 
 let animId = null;
@@ -166,64 +237,206 @@ let animId = null;
 function resizeCanvas() {
     const main = canvas.parentElement;
     const size = Math.min(main.clientWidth, main.clientHeight) - 32;
-    canvas.width = Math.max(320, Math.floor(size));
-    canvas.height = Math.max(320, Math.floor(size));
+    canvas.width = Math.max(340, Math.floor(size));
+    canvas.height = Math.max(340, Math.floor(size));
     renderCurrent();
 }
 
 function switchFamily() {
     cancelAnimationFrame(animId);
     const fam = familySelect.value;
+    document.getElementById('controls-ifs').classList.toggle('hidden', fam !== 'ifs');
     document.getElementById('controls-lsystem').classList.toggle('hidden', fam !== 'lsystem');
     document.getElementById('controls-complex').classList.toggle('hidden', fam !== 'complex');
-    document.getElementById('controls-ifs').classList.toggle('hidden', fam !== 'ifs');
     renderCurrent();
 }
 
 function renderCurrent() {
     cancelAnimationFrame(animId);
     const fam = familySelect.value;
-    if (fam === 'lsystem') renderLSystem();
+    if (fam === 'ifs') startIFS();
+    else if (fam === 'lsystem') renderLSystem();
     else if (fam === 'complex') renderComplex();
-    else if (fam === 'ifs') startIFS();
 }
 
 /* =========================================================
-   1. SISTEMAS-L (GRAMÁTICAS DE REESCRITURA)
+   1. TRANSFORMACIONES AFINES (IFS) + ÁLGEBRA LINEAL
+   ========================================================= */
+const IFS_DATA = {
+    fern: {
+        bounds: { xMin: -2.6, xMax: 2.8, yMin: -0.2, yMax: 10.3 },
+        t: [
+            [0.00,  0.00,  0.00, 0.16, 0.00, 0.00, 0.01],
+            [0.85,  0.04, -0.04, 0.85, 0.00, 1.60, 0.85],
+            [0.20, -0.26,  0.23, 0.22, 0.00, 1.60, 0.07],
+            [-0.15, 0.28,  0.26, 0.24, 0.00, 0.44, 0.07]
+        ]
+    },
+    sierpinski: {
+        bounds: { xMin: -0.1, xMax: 1.1, yMin: -0.1, yMax: 1.05 },
+        t: [
+            [0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.33],
+            [0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.33],
+            [0.5, 0.0, 0.0, 0.5, 0.25, 0.433, 0.34]
+        ]
+    },
+    dragon: {
+        bounds: { xMin: -0.4, xMax: 1.2, yMin: -0.4, yMax: 0.8 },
+        t: [
+            [0.5, -0.5, 0.5, 0.5, 0.0, 0.0, 0.5],
+            [-0.5, -0.5, 0.5, -0.5, 1.0, 0.0, 0.5]
+        ]
+    },
+    maple: {
+        bounds: { xMin: -3.5, xMax: 3.5, yMin: -0.5, yMax: 6.5 },
+        t: [
+            [0.14,  0.01,  0.00, 0.51, -0.08, -1.31, 0.10],
+            [0.43,  0.52, -0.45, 0.50,  1.49, -0.75, 0.35],
+            [0.45, -0.49,  0.47, 0.47, -1.62, -0.74, 0.35],
+            [0.49,  0.00,  0.00, 0.51,  0.02,  1.62, 0.20]
+        ]
+    }
+};
+
+let currentIFS = [];
+let currentBounds = {};
+let ifsX = 0, ifsY = 0, ifsPts = 0, ifsRunning = true;
+const IFS_COLORS = ['#38bdf8', '#4ade80', '#f472b6', '#fbbf24'];
+
+function updateIFSPanel() {
+    laTitle.textContent = 'Álgebra Lineal: Transformaciones Afines';
+    laMath.innerHTML = `T(v) = A·v + t = [a  b][x] + [e]<br>                  [c  d][y]   [f]`;
+    
+    // Calcular determinante promedio y eigenvalores de T1/T2
+    const m = currentIFS[1] || currentIFS[0];
+    const det = (m[0] * m[3] - m[1] * m[2]).toFixed(3);
+    const trace = (m[0] + m[3]).toFixed(3);
+
+    laConcepts.innerHTML = `
+        <li><strong>Transformación Afín:</strong> Combina una aplicación lineal (matriz <code>A</code>: rotación, escala, cizallamiento) con una traslación (vector <code>t</code>).</li>
+        <li><strong>Determinante |det(A)|:</strong> Mide el factor de escala de área. En <code>T₂</code>, det(A) = ${det}. Al ser |det(A)| &lt; 1, el área se contrae en cada paso.</li>
+        <li><strong>Valores Propios (Eigenvalores):</strong> Para que el fractal converja (mapeo contractivo), el radio espectral debe cumplir |λ| &lt; 1 (Traza actual = ${trace}).</li>
+        <li><strong>Columnas de A:</strong> Son las imágenes de los vectores base <code>î=(1,0)</code> y <code>ĵ=(0,1)</code> dibujados en el origen.</li>
+    `;
+}
+
+function renderMatrixTable() {
+    const tbody = document.getElementById('matrixBody');
+    tbody.innerHTML = '';
+    currentIFS.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        const color = IFS_COLORS[i % IFS_COLORS.length];
+        const det = Math.abs(row[0] * row[3] - row[1] * row[2]).toFixed(2);
+        let html = `<td><span class="color-dot" style="background:${color}"></span> T${i+1}</td>`;
+        for (let j = 0; j < 6; j++) {
+            html += `<td><input type="number" step="0.01" value="${row[j]}" data-r="${i}" data-c="${j}"></td>`;
+        }
+        html += `<td style="color:var(--amber);font-weight:bold;">${det}</td>`;
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+            const r = parseInt(e.target.dataset.r);
+            const c = parseInt(e.target.dataset.c);
+            currentIFS[r][c] = parseFloat(e.target.value) || 0;
+            renderMatrixTable();
+            updateIFSPanel();
+            resetIFS();
+        });
+    });
+}
+
+function toScreenIFS(px, py) {
+    const { xMin, xMax, yMin, yMax } = currentBounds;
+    const sx = ((px - xMin) / (xMax - xMin)) * canvas.width;
+    const sy = canvas.height - ((py - yMin) / (yMax - yMin)) * canvas.height;
+    return [sx, sy];
+}
+
+function drawBasisVectors() {
+    if (!document.getElementById('showBasis').checked) return;
+    const [ox, oy] = toScreenIFS(0, 0);
+    
+    // Ejes canónicos î = (1,0) y ĵ = (0,1)
+    const [ix, iy] = toScreenIFS(1, 0);
+    const [jx, jy] = toScreenIFS(0, 1);
+
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ix, iy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(jx, jy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Vectores transformados por cada matriz T_i: A*î = (a, c), A*ĵ = (b, d)
+    currentIFS.forEach((row, idx) => {
+        const [a, b, c, d, e, f] = row;
+        const [tx, ty] = toScreenIFS(e, f);
+        const [aix, aiy] = toScreenIFS(e + a, f + c);
+        const [ajx, ajy] = toScreenIFS(e + b, f + d);
+        ctx.strokeStyle = IFS_COLORS[idx % IFS_COLORS.length];
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty); ctx.lineTo(aix, aiy);
+        ctx.moveTo(tx, ty); ctx.lineTo(ajx, ajy);
+        ctx.stroke();
+    });
+}
+
+function resetIFS() {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ifsX = 0; ifsY = 0; ifsPts = 0;
+    drawBasisVectors();
+}
+
+function startIFS() {
+    const key = document.getElementById('ifsPreset').value;
+    currentBounds = { ...IFS_DATA[key].bounds };
+    currentIFS = IFS_DATA[key].t.map(r => [...r]);
+    renderMatrixTable();
+    updateIFSPanel();
+    resetIFS();
+    ifsRunning = true;
+    document.getElementById('ifsToggle').textContent = 'Pausar';
+
+    function loopIFS() {
+        if (ifsRunning) {
+            const speed = parseInt(document.getElementById('ifsSpeed').value);
+            for (let i = 0; i < speed; i++) {
+                const r = Math.random();
+                let acc = 0, idx = 0;
+                for (let j = 0; j < currentIFS.length; j++) {
+                    acc += currentIFS[j][6];
+                    if (r <= acc) { idx = j; break; }
+                }
+                const [a, b, c, d, e, f] = currentIFS[idx];
+                const nx = a * ifsX + b * ifsY + e;
+                const ny = c * ifsX + d * ifsY + f;
+                ifsX = nx; ifsY = ny;
+
+                const [sx, sy] = toScreenIFS(ifsX, ifsY);
+                ctx.fillStyle = IFS_COLORS[idx % IFS_COLORS.length];
+                ctx.fillRect(sx, sy, 1.3, 1.3);
+                ifsPts++;
+            }
+            statusBadge.innerHTML = `Puntos: <strong>${ifsPts.toLocaleString()}</strong><br><span style="color:var(--muted);font-size:0.75rem;">Líneas: columnas de A (A·î, A·ĵ)</span>`;
+        }
+        animId = requestAnimationFrame(loopIFS);
+    }
+    loopIFS();
+}
+
+/* =========================================================
+   2. SISTEMAS-L + MATRICES DE ROTACIÓN ORTOGONAL
    ========================================================= */
 const LSYSTEMS = {
-    koch: {
-        axiom: 'F--F--F',
-        rules: { 'F': 'F+F--F+F' },
-        angle: 60,
-        maxIter: 5,
-        startAngle: 0,
-        desc: 'Regla: F → F+F--F+F (Cada segmento se divide en 4 con un pico triangular).'
-    },
-    plant: {
-        axiom: 'X',
-        rules: { 'X': 'F+[[X]-X]-F[-FX]+X', 'F': 'FF' },
-        angle: 25,
-        maxIter: 6,
-        startAngle: -75,
-        desc: 'Usa corchetes [ ] para guardar y restaurar posición/ángulo al crear ramas.'
-    },
-    dragonL: {
-        axiom: 'FX',
-        rules: { 'X': 'X+YF+', 'Y': '-FX-Y' },
-        angle: 90,
-        maxIter: 12,
-        startAngle: 0,
-        desc: 'Pliega una tira de papel por la mitad repetidamente en ángulos de 90°.'
-    },
-    sierpinskiL: {
-        axiom: 'F-G-G',
-        rules: { 'F': 'F-G+F+G-F', 'G': 'GG' },
-        angle: 120,
-        maxIter: 6,
-        startAngle: 0,
-        desc: 'Traza el triángulo de Sierpinski como una única curva continua.'
-    }
+    koch: { axiom: 'F--F--F', rules: { 'F': 'F+F--F+F' }, angle: 60, maxIter: 5, startAngle: 0, scaleFactor: '1/3' },
+    plant: { axiom: 'X', rules: { 'X': 'F+[[X]-X]-F[-FX]+X', 'F': 'FF' }, angle: 25, maxIter: 6, startAngle: -75, scaleFactor: '1/2' },
+    dragonL: { axiom: 'FX', rules: { 'X': 'X+YF+', 'Y': '-FX-Y' }, angle: 90, maxIter: 12, startAngle: 0, scaleFactor: '1/√2' },
+    sierpinskiL: { axiom: 'F-G-G', rules: { 'F': 'F-G+F+G-F', 'G': 'GG' }, angle: 120, maxIter: 6, startAngle: 0, scaleFactor: '1/2' }
 };
 
 function renderLSystem() {
@@ -235,11 +448,21 @@ function renderLSystem() {
     
     const n = parseInt(slider.value);
     document.getElementById('iterVal').textContent = n;
-    document.getElementById('ruleInfo').textContent = sys.desc;
-    formulaBox.innerHTML = `Axioma: ${sys.axiom}<br>Ángulo: ${sys.angle}° | Nivel: ${n}`;
-    statusBadge.textContent = `Nivel de recursión: ${n}`;
 
-    // Generar cadena
+    const rad = (sys.angle * Math.PI) / 180;
+    const cosT = Math.cos(rad).toFixed(3);
+    const sinT = Math.sin(rad).toFixed(3);
+
+    laTitle.textContent = 'Álgebra Lineal: Matrices Ortogonales SO(2)';
+    laMath.innerHTML = `R(${sys.angle}°) = [ ${cosT}  -${sinT} ]<br>         [ ${sinT}   ${cosT} ]`;
+    laConcepts.innerHTML = `
+        <li><strong>Operador de Rotación Ortogonal:</strong> Cada giro (+ / -) multiplica el vector dirección <code>d</code> por la matriz <code>R(±${sys.angle}°)</code>.</li>
+        <li><strong>Preservación de Norma:</strong> Como <code>Rᵀ·R = I</code> y <code>det(R) = 1</code>, la rotación es una <em>isometría</em>: gira el vector sin deformar su longitud.</li>
+        <li><strong>Homotecia (Escalamiento):</strong> En cada iteración, la longitud de cada segmento se multiplica por la matriz escalar <code>(${sys.scaleFactor})·I</code>.</li>
+        <li><strong>Pila de Estados (Push/Pop):</strong> Los corchetes <code>[ ]</code> guardan combinaciones lineales de posición y dirección en el espacio vectorial ℝ².</li>
+    `;
+    statusBadge.innerHTML = `Iteración: <strong>${n}</strong> | Ángulo θ = <strong>${sys.angle}°</strong>`;
+
     let str = sys.axiom;
     for (let i = 0; i < n; i++) {
         let next = '';
@@ -247,9 +470,7 @@ function renderLSystem() {
         str = next;
     }
 
-    // Calcular límites (bounding box) para centrar automáticamente
     let x = 0, y = 0, dir = (sys.startAngle * Math.PI) / 180;
-    const rad = (sys.angle * Math.PI) / 180;
     const stack = [];
     let minX = 0, maxX = 0, minY = 0, maxY = 0;
     const segments = [];
@@ -262,15 +483,10 @@ function renderLSystem() {
             x = nx; y = ny;
             if (x < minX) minX = x; if (x > maxX) maxX = x;
             if (y < minY) minY = y; if (y > maxY) maxY = y;
-        } else if (ch === '+') {
-            dir += rad;
-        } else if (ch === '-') {
-            dir -= rad;
-        } else if (ch === '[') {
-            stack.push([x, y, dir]);
-        } else if (ch === ']') {
-            [x, y, dir] = stack.pop();
-        }
+        } else if (ch === '+') dir += rad;
+        else if (ch === '-') dir -= rad;
+        else if (ch === '[') stack.push([x, y, dir]);
+        else if (ch === ']') [x, y, dir] = stack.pop();
     }
 
     ctx.fillStyle = '#090d16';
@@ -294,7 +510,7 @@ function renderLSystem() {
 }
 
 /* =========================================================
-   2. PLANO COMPLEJO (TIEMPO DE ESCAPE NO LINEAL)
+   3. PLANO COMPLEJO + ISOMORFISMO MATRICIAL Y JACOBIANO
    ========================================================= */
 function renderComplex() {
     const type = document.getElementById('complexPreset').value;
@@ -309,28 +525,30 @@ function renderComplex() {
     document.getElementById('ciVal').textContent = ci.toFixed(2);
     document.getElementById('maxIterVal').textContent = maxIter;
 
-    if (type === 'julia') {
-        formulaBox.innerHTML = `zₙ₊₁ = zₙ² + c (no lineal)<br>c = ${cr.toFixed(2)} + ${ci.toFixed(2)}i`;
-    } else if (type === 'mandelbrot') {
-        formulaBox.innerHTML = `zₙ₊₁ = zₙ² + c<br>z₀ = 0, c = píxel (x + yi)`;
-    } else {
-        formulaBox.innerHTML = `zₙ₊₁ = (|Re(zₙ)| + i|Im(zₙ)|)² + c`;
-    }
-    statusBadge.textContent = `Resolución: ${canvas.width}×${canvas.height} px`;
+    laTitle.textContent = 'Álgebra Lineal: Isomorfismo ℂ ≅ M₂(ℝ)';
+    laMath.innerHTML = `z = x + yi  ⟷  M_z = [ x  -y ]<br>                    [ y   x ]`;
+    laConcepts.innerHTML = `
+        <li><strong>Representación Matricial de ℂ:</strong> Sumar y multiplicar complejos equivale exactamente a sumar y multiplicar matrices 2×2 de rotación-escala <code>M_z</code>.</li>
+        <li><strong>Determinante y Norma:</strong> <code>det(M_z) = x² + y² = |z|²</code>. El criterio de escape (|z| &gt; 2) equivale a que <code>det(M_z) &gt; 4</code>.</li>
+        <li><strong>Matriz Jacobiana (Linealización):</strong> Aunque <code>f(z) = z² + c</code> es no lineal, su derivada local es la matriz lineal <code>J_f = 2·M_z</code>.</li>
+        <li><strong>Estabilidad de Puntos Fijos:</strong> Un ciclo es atractor si los eigenvalores del producto de sus Jacobianas cumplen <code>|λ| &lt; 1</code>.</li>
+    `;
+    statusBadge.innerHTML = isJulia 
+        ? `Julia: c = <strong>${cr.toFixed(2)} + ${ci.toFixed(2)}i</strong>` 
+        : `Mandelbrot: <strong>z₀ = 0</strong>`;
 
     const w = canvas.width;
     const h = canvas.height;
     const imgData = ctx.createImageData(w, h);
     const data = imgData.data;
 
-    const zoom = type === 'mandelbrot' ? 2.6 : 3.2;
-    const offsetX = type === 'mandelbrot' ? -0.5 : (type === 'burningship' ? -0.4 : 0);
-    const offsetY = type === 'burningship' ? -0.5 : 0;
+    const zoom = isJulia ? 3.2 : 2.6;
+    const offsetX = isJulia ? 0 : -0.5;
 
     for (let py = 0; py < h; py++) {
         for (let px = 0; px < w; px++) {
             const x0 = ((px / w) - 0.5) * zoom + offsetX;
-            const y0 = ((py / h) - 0.5) * zoom + offsetY;
+            const y0 = ((py / h) - 0.5) * zoom;
 
             let zx = isJulia ? x0 : 0;
             let zy = isJulia ? y0 : 0;
@@ -339,10 +557,6 @@ function renderComplex() {
 
             let iter = 0;
             while (zx * zx + zy * zy <= 4 && iter < maxIter) {
-                if (type === 'burningship') {
-                    zx = Math.abs(zx);
-                    zy = Math.abs(zy);
-                }
                 const xtemp = zx * zx - zy * zy + cx;
                 zy = 2 * zx * zy + cy;
                 zx = xtemp;
@@ -364,91 +578,10 @@ function renderComplex() {
     ctx.putImageData(imgData, 0, 0);
 }
 
-/* =========================================================
-   3. TRANSFORMACIONES AFINES (IFS)
-   ========================================================= */
-const IFS_DATA = {
-    fern: {
-        bounds: { xMin: -2.5, xMax: 2.8, yMin: 0, yMax: 10.2 },
-        t: [
-            [0.00, 0.00, 0.00, 0.16, 0.00, 0.00, 0.01],
-            [0.85, 0.04, -0.04, 0.85, 0.00, 1.60, 0.85],
-            [0.20, -0.26, 0.23, 0.22, 0.00, 1.60, 0.07],
-            [-0.15, 0.28, 0.26, 0.24, 0.00, 0.44, 0.07]
-        ]
-    },
-    sierpinski: {
-        bounds: { xMin: -0.1, xMax: 1.1, yMin: -0.1, yMax: 1.0 },
-        t: [
-            [0.5, 0.0, 0.0, 0.5, 0.0, 0.0, 0.33],
-            [0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.33],
-            [0.5, 0.0, 0.0, 0.5, 0.25, 0.433, 0.34]
-        ]
-    },
-    maple: {
-        bounds: { xMin: -3.5, xMax: 3.5, yMin: -0.5, yMax: 6.5 },
-        t: [
-            [0.14, 0.01, 0.00, 0.51, -0.08, -1.31, 0.10],
-            [0.43, 0.52, -0.45, 0.50, 1.49, -0.75, 0.35],
-            [0.45, -0.49, 0.47, 0.47, -1.62, -0.74, 0.35],
-            [0.49, 0.00, 0.00, 0.51, 0.02, 1.62, 0.20]
-        ]
-    }
-};
-
-let ifsX = 0, ifsY = 0, ifsPts = 0, ifsRunning = true;
-const IFS_COLORS = ['#38bdf8', '#4ade80', '#f472b6', '#fbbf24'];
-
-function startIFS() {
-    formulaBox.innerHTML = `xₙ₊₁ = a·xₙ + b·yₙ + e<br>yₙ₊₁ = c·xₙ + d·yₙ + f`;
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ifsX = 0; ifsY = 0; ifsPts = 0;
-    ifsRunning = true;
-    document.getElementById('ifsToggle').textContent = 'Pausar';
-
-    function loopIFS() {
-        if (ifsRunning) {
-            const preset = IFS_DATA[document.getElementById('ifsPreset').value];
-            const speed = parseInt(document.getElementById('ifsSpeed').value);
-            const { xMin, xMax, yMin, yMax } = preset.bounds;
-
-            for (let i = 0; i < speed; i++) {
-                const r = Math.random();
-                let acc = 0, idx = 0;
-                for (let j = 0; j < preset.t.length; j++) {
-                    acc += preset.t[j][6];
-                    if (r <= acc) { idx = j; break; }
-                }
-                const [a, b, c, d, e, f] = preset.t[idx];
-                const nx = a * ifsX + b * ifsY + e;
-                const ny = c * ifsX + d * ifsY + f;
-                ifsX = nx; ifsY = ny;
-
-                const sx = ((ifsX - xMin) / (xMax - xMin)) * canvas.width;
-                const sy = canvas.height - ((ifsY - yMin) / (yMax - yMin)) * canvas.height;
-                ctx.fillStyle = IFS_COLORS[idx % IFS_COLORS.length];
-                ctx.fillRect(sx, sy, 1.3, 1.3);
-                ifsPts++;
-            }
-            statusBadge.textContent = `Puntos: ${ifsPts.toLocaleString()}`;
-        }
-        animId = requestAnimationFrame(loopIFS);
-    }
-    loopIFS();
-}
-
-// Eventos generales
+// Eventos
 familySelect.addEventListener('change', switchFamily);
-document.getElementById('lsystemPreset').addEventListener('change', renderLSystem);
-document.getElementById('iterSlider').addEventListener('input', renderLSystem);
-
-document.getElementById('complexPreset').addEventListener('change', renderComplex);
-document.getElementById('crSlider').addEventListener('input', renderComplex);
-document.getElementById('ciSlider').addEventListener('input', renderComplex);
-document.getElementById('maxIterSlider').addEventListener('input', renderComplex);
-
 document.getElementById('ifsPreset').addEventListener('change', startIFS);
+document.getElementById('showBasis').addEventListener('change', resetIFS);
 document.getElementById('ifsSpeed').addEventListener('input', (e) => {
     document.getElementById('ifsSpeedVal').textContent = `${e.target.value} pts/frame`;
 });
@@ -456,7 +589,15 @@ document.getElementById('ifsToggle').addEventListener('click', (e) => {
     ifsRunning = !ifsRunning;
     e.target.textContent = ifsRunning ? 'Pausar' : 'Continuar';
 });
-document.getElementById('ifsReset').addEventListener('click', startIFS);
+document.getElementById('ifsReset').addEventListener('click', resetIFS);
+
+document.getElementById('lsystemPreset').addEventListener('change', renderLSystem);
+document.getElementById('iterSlider').addEventListener('input', renderLSystem);
+
+document.getElementById('complexPreset').addEventListener('change', renderComplex);
+document.getElementById('crSlider').addEventListener('input', renderComplex);
+document.getElementById('ciSlider').addEventListener('input', renderComplex);
+document.getElementById('maxIterSlider').addEventListener('input', renderComplex);
 
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
